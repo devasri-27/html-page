@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Game</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.quiz-box {
+    background: white;
+    width: 100%;
+    max-width: 500px;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px #2224;
+}
+
+h1 {
+    text-align: center;
+    color: #6741a5;
+    margin-bottom: 20px;
+}
+
+.info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    color: #555;
+    font-weight: bold;
+}
+
+#question {
+    font-size: 20px;
+    margin-bottom: 20px;
+}
+
+.option {
+    width: 100%;
+    padding: 13px;
+    margin: 7px 0;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+    text-align: left;
+    font-size: 16px;
+}
+
+.option:hover:not(:disabled) {
+    background: #eee8ff;
+}
+
+.correct {
+    background: #28a745 !important;
+    color: white;
+}
+
+.wrong {
+    background: #dc3545 !important;
+    color: white;
+}
+
+#next, #restart {
+    width: 100%;
+    padding: 13px;
+    background: #6741a5;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    margin-top: 20px;
+    cursor: pointer;
+    font-size: 17px;
+}
+
+#next:hover, #restart:hover {
+    background: #4c2c80;
+}
+
+#result {
+    text-align: center;
+    font-size: 22px;
+    margin-top: 20px;
+}
+
+.hide {
+    display: none;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="quiz-box">
+
+    <h1>🎯 Quiz Game</h1>
+
+    <div id="game">
+
+        <div class="info">
+            <span id="progress">Question 1/10</span>
+            <span id="score">Score: 0</span>
+        </div>
+
+        <h2 id="question">Question</h2>
+
+        <div id="options"></div>
+
+        <button id="next" onclick="nextQuestion()" disabled>
+            Next Question →
+        </button>
+
+    </div>
+
+    <div id="result" class="hide"></div>
+
+    <button id="restart" class="hide" onclick="restartQuiz()">
+        Play Again 🔄
+    </button>
+
+</div>
+
+<script>
+
+const questions = [
+{
+q: "HTML stands for?",
+a: ["Hyper Text Markup Language", "High Text Machine Language", "Hyper Tool Markup Language", "Home Text Markup Language"],
+correct: 0
+},
+{
+q: "Which language is used for styling web pages?",
+a: ["Python", "CSS", "Java", "C++"],
+correct: 1
+},
+{
+q: "Which language makes a webpage interactive?",
+a: ["HTML", "CSS", "JavaScript", "SQL"],
+correct: 2
+},
+{
+q: "Which tag is used for a paragraph?",
+a: ["<h1>", "<p>", "<div>", "<br>"],
+correct: 1
+},
+{
+q: "Which symbol is used for an ID selector in CSS?",
+a: [".", "#", "*", "&"],
+correct: 1
+},
+{
+q: "Which keyword declares a variable in JavaScript?",
+a: ["var", "int", "string", "define"],
+correct: 0
+},
+{
+q: "Which HTML tag creates a hyperlink?",
+a: ["<link>", "<a>", "<href>", "<url>"],
+correct: 1
+},
+{
+q: "Which method displays an alert box?",
+a: ["print()", "alert()", "show()", "message()"],
+correct: 1
+},
+{
+q: "Which CSS property changes text color?",
+a: ["font-size", "background", "color", "style"],
+correct: 2
+},
+{
+q: "Which tag is used to insert an image?",
+a: ["<image>", "<pic>", "<img>", "<src>"],
+correct: 2
+}
+];
+
+let current = 0;
+let score = 0;
+
+function loadQuestion() {
+
+    const q = questions[current];
+
+    document.getElementById("progress").innerText =
+        `Question ${current + 1}/${questions.length}`;
+
+    document.getElementById("score").innerText =
+        "Score: " + score;
+
+    document.getElementById("question").innerText = q.q;
+
+    const options = document.getElementById("options");
+    options.innerHTML = "";
+
+    q.a.forEach((answer, index) => {
+
+        const button = document.createElement("button");
+
+        button.innerText = answer;
+        button.className = "option";
+
+        button.onclick = () => selectAnswer(index, button);
+
+        options.appendChild(button);
+
+    });
+
+    document.getElementById("next").disabled = true;
+}
+
+function selectAnswer(index, button) {
+
+    const correct = questions[current].correct;
+
+    const buttons = document.querySelectorAll(".option");
+
+    buttons.forEach(btn => btn.disabled = true);
+
+    if (index === correct) {
+
+        button.classList.add("correct");
+        score++;
+
+    } else {
+
+        button.classList.add("wrong");
+        buttons[correct].classList.add("correct");
+
+    }
+
+    document.getElementById("score").innerText =
+        "Score: " + score;
+
+    document.getElementById("next").disabled = false;
+
+}
+
+function nextQuestion() {
+
+    current++;
+
+    if (current < questions.length) {
+
+        loadQuestion();
+
+    } else {
+
+        showResult();
+
+    }
+
+}
+
+function showResult() {
+
+    document.getElementById("game").classList.add("hide");
+
+    const result = document.getElementById("result");
+
+    result.classList.remove("hide");
+
+    result.innerHTML = `
+        <h2>🎉 Quiz Completed!</h2>
+        <br>
+        <p>Your Score: ${score}/${questions.length}</p>
+        <br>
+        <p>${score >= 7 ? "Excellent Work! 🏆" : "Keep Practicing! 💪"}</p>
+    `;
+
+    document.getElementById("restart").classList.remove("hide");
+
+}
+
+function restartQuiz() {
+
+    current = 0;
+    score = 0;
+
+    document.getElementById("game").classList.remove("hide");
+
+    document.getElementById("result").classList.add("hide");
+
+    document.getElementById("restart").classList.add("hide");
+
+    loadQuestion();
+
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
